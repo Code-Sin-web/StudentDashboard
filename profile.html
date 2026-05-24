@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #030712; 
+            --bg-secondary: #0b1528; 
+            --accent: #3b82f6; 
+            --text-main: #f3f4f6;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .tech-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex items-center justify-center">
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#030712] px-4">
+        <div class="tech-card p-8 rounded-xl max-w-md w-full border-t-4 border-t-blue-500">
+            <div class="text-center mb-6">
+                <i class="fa-solid fa-user-graduate text-4xl text-blue-500 mb-2 glow-text animate-pulse"></i>
+                <h2 class="text-2xl font-bold tracking-wider text-blue-400">STUDENT PORTAL LOGIN</h2>
+                <p class="text-gray-400 text-sm">Initialize secure learning database session</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-1">Full Name</label>
+                    <input type="text" id="login-name" required class="w-full bg-[#111827] border border-blue-900/50 rounded p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="Alex Carter">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-1">Gender</label>
+                    <select id="login-gender" required class="w-full bg-[#111827] border border-blue-900/50 rounded p-2.5 text-white focus:outline-none focus:border-blue-500">
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Non-Binary">Non-Binary</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-gray-400 mb-1">Phone Number</label>
+                    <input type="tel" id="login-phone" required class="w-full bg-[#111827] border border-blue-900/50 rounded p-2.5 text-white focus:outline-none focus:border-blue-500" placeholder="+1 (555) 000-0000">
+                </div>
+                <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded tracking-widest uppercase transition duration-200 shadow-lg shadow-blue-500/20 active:scale-95 mt-2">
+                    Enter Terminal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-dashboard" class="hidden w-full h-full flex flex-col md:flex-row overflow-hidden">
+        
+        <main class="flex-1 h-[calc(100vh-60px)] md:h-full p-4 md:p-8 overflow-y-auto no-scrollbar order-2 md:order-1">
+            
+            <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-800">
+                <div>
+                    <h1 class="text-xl md:text-3xl font-mono font-bold text-blue-400 glow-text">Student Dashboard //</h1>
+                    <p class="text-xs text-gray-400">Status: Terminal Active</p>
+                </div>
+                <div class="tech-card px-4 py-2 rounded font-mono text-sm md:text-xl text-emerald-400 border border-emerald-950">
+                    <i class="fa-regular fa-clock mr-2 text-xs md:text-sm"></i><span id="digital-clock">00:00:00 AM</span>
+                </div>
+            </div>
+
+            <div class="w-full">
+                
+                <div id="mod-profile" class="dashboard-module max-w-2xl mx-auto space-y-6">
+                    <div class="tech-card rounded-xl overflow-hidden border border-gray-800 shadow-xl">
+                        <div class="h-32 bg-gradient-to-r from-blue-900 via-slate-900 to-indigo-900 relative"></div>
+                        <div class="px-6 pb-6 relative">
+                            <div class="relative -top-16 mb-[-4rem] flex justify-between items-end">
+                                <img id="user-avatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=studentNode" alt="Student Avatar" class="w-32 h-32 rounded-full border-4 border-[#0b1528] bg-slate-900 object-cover shadow-md">
+                            </div>
+                            <div class="mt-4">
+                                <h2 id="user-name" class="text-2xl font-bold text-white"></h2>
+                                <p id="user-headline" class="text-blue-400 font-mono text-sm mt-0.5">Undergraduate Engineering Node</p>
+                            </div>
+                            <hr class="border-gray-800 my-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-mono">
+                                <div class="bg-black/20 p-3 rounded border border-gray-900"><span class="text-gray-500 block text-xs uppercase mb-0.5">Gender</span><span id="user-gender" class="text-gray-200"></span></div>
+                                <div class="bg-black/20 p-3 rounded border border-gray-900"><span class="text-gray-500 block text-xs uppercase mb-0.5">Age</span><span id="user-age" class="text-gray-200"></span></div>
+                                <div class="bg-black/20 p-3 rounded border border-gray-900"><span class="text-gray-500 block text-xs uppercase mb-0.5">Date of Birth</span><span id="user-dob" class="text-gray-200"></span></div>
+                                <div class="bg-black/20 p-3 rounded border border-gray-900"><span class="text-gray-500 block text-xs uppercase mb-0.5">Email</span><span id="user-email" class="text-gray-200 text-xs break-all"></span></div>
+                                <div class="bg-black/20 p-3 rounded border border-gray-900 sm:col-span-2"><span class="text-gray-500 block text-xs uppercase mb-0.5">Mobile No</span><span id="user-phone" class="text-emerald-400"></span></div>
+                            </div>
+                            <div class="mt-4 bg-black/20 p-4 rounded border border-gray-900 font-mono text-sm">
+                                <span class="text-blue-400 text-xs uppercase block mb-2">// Academic Hobbies Matrix</span>
+                                <div id="user-hobbies" class="flex flex-wrap gap-1.5 text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tech-card rounded-xl p-6 border border-gray-800 shadow-xl">
+                        <div class="text-xs text-blue-400 font-mono mb-4">// ENVIRONMENTAL_ENVIRONMENT_GALLERY.LOG</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=150&q=80" alt="Sunset" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=150&q=80" alt="Sunset" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=150&q=80" alt="Sunset" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=150&q=80" alt="Sunset" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?auto=format&fit=crop&w=150&q=80" alt="Ocean" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=150&q=80" alt="Ocean" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=150&q=80" alt="Ocean" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1439066615861-d1af74d74000?auto=format&fit=crop&w=150&q=80" alt="Ocean" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=150&q=80" alt="Nature" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=150&q=80" alt="Nature" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=150&q=80" alt="Nature" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                            <div class="rounded overflow-hidden border border-gray-800 h-24 bg-gray-900"><img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=150&q=80" alt="Nature" class="w-full h-full object-cover hover:scale-110 transition duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="mod-calculator" class="dashboard-module hidden max-w-sm mx-auto">
+                    <div class="tech-card rounded-xl p-4">
+                        <div class="text-xs text-blue-400 font-mono mb-2">// CALC_MODULE.EXE</div>
+                        <input type="text" id="calc-screen" readonly class="w-full bg-black/50 border border-blue-900/40 p-4 text-right text-2xl font-mono rounded mb-4 text-emerald-400" value="0">
+                        <div class="grid grid-cols-4 gap-2 font-mono">
+                            <button onclick="clearCalc()" class="p-3 bg-red-950/40 text-red-400 border border-red-900/30 rounded hover:bg-red-900/50">C</button>
+                            <button onclick="pressCalc('/')" class="p-3 bg-blue-950/30 text-blue-400 border border-blue-900/30 rounded hover:bg-blue-900/40">/</button>
+                            <button onclick="pressCalc('*')" class="p-3 bg-blue-950/30 text-blue-400 border border-blue-900/30 rounded hover:bg-blue-900/40">*</button>
+                            <button onclick="pressCalc('-')" class="p-3 bg-blue-950/30 text-blue-400 border border-blue-900/30 rounded hover:bg-blue-900/40">-</button>
+                            <button onclick="pressCalc('7')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">7</button>
+                            <button onclick="pressCalc('8')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">8</button>
+                            <button onclick="pressCalc('9')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">9</button>
+                            <button onclick="pressCalc('+')" class="p-3 bg-blue-950/30 text-blue-400 border border-blue-900/30 rounded row-span-2 h-full flex items-center justify-center hover:bg-blue-900/40">+</button>
+                            <button onclick="pressCalc('4')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">4</button>
+                            <button onclick="pressCalc('5')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">5</button>
+                            <button onclick="pressCalc('6')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">6</button>
+                            <button onclick="pressCalc('1')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">1</button>
+                            <button onclick="pressCalc('2')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">2</button>
+                            <button onclick="pressCalc('3')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">3</button>
+                            <button onclick="calculateResult()" class="p-3 bg-emerald-600 text-white rounded row-span-2 h-full flex items-center justify-center hover:bg-emerald-500">=</button>
+                            <button onclick="pressCalc('0')" class="p-3 bg-gray-900/50 rounded col-span-2 hover:bg-gray-800">0</button>
+                            <button onclick="pressCalc('.')" class="p-3 bg-gray-900/50 rounded hover:bg-gray-800">.</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mod-card" class="dashboard-module hidden max-w-xl mx-auto">
+                    <div class="tech-card rounded-lg overflow-hidden border border-gray-700 shadow-xl">
+                        <div class="bg-gradient-to-r from-blue-950 to-slate-900 p-4 border-b border-gray-700 flex justify-between items-center">
+                            <h5 class="text-base font-bold tracking-wide text-white uppercase font-mono"><i class="fa-solid fa-file-invoice mr-2 text-blue-400"></i>Official Student Marksheet</h5>
+                            <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-900 px-2 py-0.5 rounded font-mono font-bold">PASSED</span>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-black/40 p-3 rounded border border-gray-800">
+                                <div><span class="text-gray-500">STUDENT:</span> <span id="card-student-name" class="text-white font-bold"></span></div>
+                                <div><span class="text-gray-500">ID NO:</span> <span class="text-gray-300">2026-NEXUS</span></div>
+                                <div><span class="text-gray-500">GENDER:</span> <span id="card-student-gender" class="text-gray-300"></span></div>
+                                <div><span class="text-gray-500">PHONE:</span> <span id="card-student-phone" class="text-gray-300"></span></div>
+                            </div>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left font-mono text-xs text-gray-300">
+                                    <thead>
+                                        <tr class="border-b border-gray-800 bg-slate-900 text-blue-400 font-bold uppercase">
+                                            <th class="p-2.5">Code</th>
+                                            <th class="p-2.5">Course Name</th>
+                                            <th class="p-2.5 text-center">Credits</th>
+                                            <th class="p-2.5 text-center">Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-800/40">
+                                        <tr><td class="p-2.5 text-gray-500">CS-401</td><td class="p-2.5">Advanced Neural Networks</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center text-emerald-400 font-bold">A+</td></tr>
+                                        <tr><td class="p-2.5 text-gray-500">CS-302</td><td class="p-2.5">Distributed Infrastructure Eng.</td><td class="p-2.5 text-center">3</td><td class="p-2.5 text-center text-emerald-400 font-bold">A</td></tr>
+                                        <tr><td class="p-2.5 text-gray-500">MA-211</td><td class="p-2.5">Discrete Mathematics & Systems</td><td class="p-2.5 text-center">4</td><td class="p-2.5 text-center text-blue-400 font-bold">B+</td></tr>
+                                        <tr><td class="p-2.5 text-gray-500">CY-490</td><td class="p-2.5">Cryptographic Protocol Systems</td><td class="p-2.5 text-center">3</td><td class="p-2.5 text-center text-emerald-400 font-bold">A+</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="flex justify-between items-center pt-3 border-t border-gray-800 font-mono text-xs">
+                                <span class="text-gray-500">Cumulative Weighted Performance Matrix:</span>
+                                <div class="text-right"><span class="text-gray-400">CGPA:</span> <span class="text-xl text-emerald-400 font-bold tracking-wider">3.88 / 4.00</span></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/40 p-2.5 border-t border-gray-800 text-[10px] text-gray-500 text-center uppercase tracking-widest font-mono">
+                            Institution Registrar Verification Node Secured
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mod-slider" class="dashboard-module hidden max-w-md mx-auto">
+                    <div class="tech-card rounded-xl p-6 relative">
+                        <div class="text-xs text-blue-400 font-mono mb-4">// CLASSMATE_PEER_DATABASE.DB</div>
+                        <div id="slider-content" class="text-center py-4 transition-all duration-300"></div>
+                        <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-800/60">
+                            <button onclick="prevSlide()" class="p-2 text-blue-400 hover:bg-blue-950/50 rounded-full w-10 h-10 flex items-center justify-center border border-blue-900/30"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="slider-index" class="font-mono text-xs text-gray-500">1 / 3</span>
+                            <button onclick="nextSlide()" class="p-2 text-blue-400 hover:bg-blue-950/50 rounded-full w-10 h-10 flex items-center justify-center border border-blue-900/30"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mod-todo" class="dashboard-module hidden max-w-md mx-auto">
+                    <div class="tech-card rounded-xl p-6">
+                        <div class="text-xs text-blue-400 font-mono mb-3">// STUDENT_TASK_SCHEDULER.EXE</div>
+                        <h3 class="text-lg font-bold text-white mb-4">Academic Goals Tracker</h3>
+                        
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="todo-input" class="flex-1 bg-black/40 border border-blue-900/50 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 font-mono" placeholder="Add new task (e.g., Study AI Frameworks)...">
+                            <button onclick="addTodoItem()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-sm font-mono transition font-bold">+</button>
+                        </div>
+
+                        <ul id="todo-list" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar font-mono text-xs">
+                            </ul>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <aside class="w-full md:w-80 bg-[#0b1528] border-t md:border-t-0 md:border-l border-blue-900/40 p-4 flex flex-row md:flex-col justify-between items-center md:items-stretch order-1 md:order-2 h-[60px] md:h-full z-40">
+            <div class="hidden md:block mb-6 pb-4 border-b border-blue-950">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></div>
+                    <span class="font-mono tracking-widest text-sm uppercase text-gray-400 font-bold">NAV_CONTROLLER</span>
+                </div>
+            </div>
+
+            <nav class="flex flex-row md:flex-col gap-1.5 w-full justify-around md:justify-start">
+                <button onclick="switchModule('mod-profile')" class="nav-btn flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 rounded transition text-xs font-mono text-blue-400 bg-blue-950/40 border-l-2 border-blue-500 w-auto md:w-full">
+                    <i class="fa-solid fa-id-badge w-4"></i><span class="hidden sm:inline md:inline">Profile Portal</span>
+                </button>
+                <button onclick="switchModule('mod-todo')" class="nav-btn flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 rounded transition text-xs font-mono text-gray-400 hover:bg-blue-950/20 hover:text-white w-auto md:w-full">
+                    <i class="fa-solid fa-list-check w-4"></i><span class="hidden sm:inline md:inline">To-Do List</span>
+                </button>
+                <button onclick="switchModule('mod-calculator')" class="nav-btn flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 rounded transition text-xs font-mono text-gray-400 hover:bg-blue-950/20 hover:text-white w-auto md:w-full">
+                    <i class="fa-solid fa-calculator w-4"></i><span class="hidden sm:inline md:inline">Calculator</span>
+                </button>
+                <button onclick="switchModule('mod-card')" class="nav-btn flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 rounded transition text-xs font-mono text-gray-400 hover:bg-blue-950/20 hover:text-white w-auto md:w-full">
+                    <i class="fa-solid fa-file-invoice w-4"></i><span class="hidden sm:inline md:inline">Marksheet Card</span>
+                </button>
+                <button onclick="switchModule('mod-slider')" class="nav-btn flex items-center gap-3 px-3 py-2 md:px-4 md:py-2.5 rounded transition text-xs font-mono text-gray-400 hover:bg-blue-950/20 hover:text-white w-auto md:w-full">
+                    <i class="fa-solid fa-users-rectangle w-4"></i><span class="hidden sm:inline md:inline">Peers Slider</span>
+                </button>
+            </nav>
+
+            <div class="mt-0 md:mt-auto pt-0 md:pt-4 border-t-0 md:border-t border-blue-950 w-auto md:w-full flex md:flex-col items-center gap-2">
+                <div class="flex gap-1.5 bg-black/40 p-1.5 rounded border border-blue-950/60">
+                    <button onclick="changeColor('#3b82f6', '#0b1528')" class="w-4 h-4 rounded-full bg-blue-500 border border-white/20 active:scale-95"></button>
+                    <button onclick="changeColor('#10b981', '#061f14')" class="w-4 h-4 rounded-full bg-emerald-500 border border-white/20 active:scale-95"></button>
+                    <button onclick="changeColor('#a855f7', '#1a0b2e')" class="w-4 h-4 rounded-full bg-purple-500 border border-white/20 active:scale-95"></button>
+                    <button onclick="changeColor('#ef4444', '#270909')" class="w-4 h-4 rounded-full bg-red-500 border border-white/20 active:scale-95"></button>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        let globalUserData = {};
+        let todoTasks = ["Complete advanced network analysis project module", "Configure vector graphic dimensions database", "Review active semester CGPA summary"];
+
+        // --- 3.1 SYSTEM LOGIN & MODEL INITIALIZATION ---
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const rawName = document.getElementById('login-name').value;
+            const rawGender = document.getElementById('login-gender').value;
+            const rawPhone = document.getElementById('login-phone').value;
+
+            const randomAge = Math.floor(Math.random() * (26 - 18 + 1)) + 18;
+            const formattedDob = `${2026 - randomAge}-07-14`;
+            const standardizedEmail = `${rawName.toLowerCase().replace(/\s+/g, '')}@university.edu`;
+            const chosenHobbies = ["Distributed Computing", "Algorithm Optimization", "Hardware Prototyping"];
+
+            // Vectorized Art Generation using open API SVG generator
+            const localizedVectorSeed = encodeURIComponent(rawName);
+            const vectorAvatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${localizedVectorSeed}`;
+
+            globalUserData = {
+                name: rawName,
+                gender: rawGender,
+                phone: rawPhone,
+                age: randomAge,
+                dob: formattedDob,
+                email: standardizedEmail,
+                hobbies: chosenHobbies,
+                avatar: vectorAvatarUrl
+            };
+
+            // Bind values instantly to data modules
+            document.getElementById('user-avatar').src = globalUserData.avatar;
+            document.getElementById('user-name').textContent = globalUserData.name;
+            document.getElementById('user-gender').textContent = globalUserData.gender;
+            document.getElementById('user-age').textContent = `${globalUserData.age} Years`;
+            document.getElementById('user-dob').textContent = globalUserData.dob;
+            document.getElementById('user-email').textContent = globalUserData.email;
+            document.getElementById('user-phone').textContent = globalUserData.phone;
+
+            // Marksheet data component population
+            document.getElementById('card-student-name').textContent = globalUserData.name;
+            document.getElementById('card-student-gender').textContent = globalUserData.gender;
+            document.getElementById('card-student-phone').textContent = globalUserData.phone;
+
+            // Render dynamic items listings
+            renderHobbies();
+            renderTodoList();
+
+            // Transition UI views
+            const loginScreen = document.getElementById('login-screen');
+            const mainDashboard = document.getElementById('main-dashboard');
+            
+            loginScreen.classList.add('transition-all', 'duration-500', 'opacity-0', 'scale-95');
+            setTimeout(() => {
+                loginScreen.style.display = 'none';
+                mainDashboard.classList.remove('hidden');
+                initClock();
+            }, 500);
+        }
+
+        function renderHobbies() {
+            const hContainer = document.getElementById('user-hobbies');
+            hContainer.innerHTML = '';
+            globalUserData.hobbies.forEach(h => {
+                const badge = document.createElement('span');
+                badge.className = 'px-2 py-1 bg-blue-950/80 text-blue-400 border border-blue-900/40 rounded';
+                badge.textContent = h;
+                hContainer.appendChild(badge);
+            });
+        }
+
+        // --- 3.2 NAVIGATION WORKSPACE ROUTING CONTROLLER ---
+        function switchModule(moduleId) {
+            document.querySelectorAll('.dashboard-module').forEach(mod => mod.classList.add('hidden'));
+            document.getElementById(moduleId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.getAttribute('onclick').includes(moduleId)) {
+                    btn.classList.add('bg-blue-950/40', 'border-l-2', 'text-blue-400');
+                    btn.classList.remove('text-gray-400', 'hover:text-white');
+                } else {
+                    btn.classList.remove('bg-blue-950/40', 'border-l-2', 'text-blue-400');
+                    btn.classList.add('text-gray-400', 'hover:text-white');
+                }
+            });
+        }
+
+        // --- 3.3 SYSTEM DIGITAL TIMING TASK ---
+        function initClock() {
+            const clockElement = document.getElementById('digital-clock');
+            setInterval(() => {
+                const now = new Date();
+                clockElement.textContent = now.toLocaleTimeString();
+            }, 1000);
+        }
+
+        // --- 3.4 ACADEMIC TO-DO LIST APPLICATION ENGINE ---
+        function renderTodoList() {
+            const listContainer = document.getElementById('todo-list');
+            listContainer.innerHTML = '';
+            
+            todoTasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center bg-black/30 border border-gray-900 p-2.5 rounded group';
+                li.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                        <span class="text-gray-300">${task}</span>
+                    </div>
+                    <button onclick="deleteTodoItem(${index})" class="text-gray-600 hover:text-red-400 transition pl-2">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                listContainer.appendChild(li);
+            });
+        }
+
+        function addTodoItem() {
+            const input = document.getElementById('todo-input');
+            const val = input.value.trim();
+            if (val) {
+                todoTasks.push(val);
+                input.value = '';
+                renderTodoList();
+            }
+        }
+
+        function deleteTodoItem(index) {
+            todoTasks.splice(index, 1);
+            renderTodoList();
+        }
+
+        // --- 3.5 ARITHMETIC INTERACTIVE CALCULATOR ENGINE ---
+        const calcScreen = document.getElementById('calc-screen');
+        function pressCalc(val) {
+            if (calcScreen.value === '0') calcScreen.value = '';
+            calcScreen.value += val;
+        }
+        function clearCalc() {
+            calcScreen.value = '0';
+        }
+        function calculateResult() {
+            try {
+                calcScreen.value = eval(calcScreen.value) || '0';
+            } catch (err) {
+                calcScreen.value = 'ERROR';
+                setTimeout(clearCalc, 1200);
+            }
+        }
+
+        // --- 3.6 PEER SLIDER DATABASES MODULE ---
+        const peerStudentsData = [
+            { name: "Johnathan Smith", role: "Network Topology Specialist", id: "STU-9902", image: "https://api.dicebear.com/7.x/bottts/svg?seed=John" },
+            { name: "Sasha Grey", role: "Cloud Systems Architect", id: "STU-1084", image: "https://api.dicebear.com/7.x/bottts/svg?seed=Sasha" },
+            { name: "Vikram Malhotra", role: "Data Infrastructure Engineer", id: "STU-5561", image: "https://api.dicebear.com/7.x/bottts/svg?seed=Vikram" }
+        ];
+
+        let currentSlide = 0;
+        function updateSlider() {
+            const container = document.getElementById('slider-content');
+            const student = peerStudentsData[currentSlide];
+            
+            container.innerHTML = `
+                <img src="${student.image}" alt="Peer Avatar" class="w-24 h-24 rounded-full mx-auto mb-4 bg-slate-900 border-2 border-blue-500/50 object-cover shadow-lg">
+                <h3 class="text-xl font-bold text-white">${student.name}</h3>
+                <p class="text-xs text-blue-400 font-mono mt-1">${student.role}</p>
+                <div class="mt-3 inline-block bg-black/40 px-3 py-1 rounded text-[11px] font-mono text-gray-400 border border-blue-950">
+                    ID: ${student.id}
+                </div>
+            `;
+            document.getElementById('slider-index').textContent = `${currentSlide + 1} / ${peerStudentsData.length}`;
+        }
+        function nextSlide() { currentSlide = (currentSlide + 1) % peerStudentsData.length; updateSlider(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + peerStudentsData.length) % peerStudentsData.length; updateSlider(); }
+        updateSlider();
+
+        // --- 3.7 INTERACTIVE ACCENT MATRIX CONFIGURATION ---
+        function changeColor(accentColor, secondaryBg) {
+            document.documentElement.style.setProperty('--accent', accentColor);
+            document.documentElement.style.setProperty('--bg-secondary', secondaryBg);
+            
+            document.querySelectorAll('.glow-text').forEach(el => {
+                el.style.color = accentColor;
+                el.style.textShadow = `0 0 10px ${accentColor}99`;
+            });
+
+            const activeBtn = document.querySelector('.nav-btn.border-l-2');
+            if(activeBtn) {
+                activeBtn.style.borderColor = accentColor;
+                activeBtn.style.color = accentColor;
+            }
+        }
+    </script>
+</body>
+</html>
